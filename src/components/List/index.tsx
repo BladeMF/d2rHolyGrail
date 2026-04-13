@@ -17,7 +17,7 @@ import logo from '../../../assets/logo.svg';
 import twitchIcon from '../../../assets/twitch-icon.svg';
 import { Summary } from './summary';
 import { Language } from './language';
-import { computeStats } from '../../utils/objects';
+import { computeStats, flattenObject, simplifyItemName } from '../../utils/objects';
 import { settingsKeys } from '../../utils/defaultSettings';
 
 /* eslint-disable no-unused-vars */
@@ -75,7 +75,11 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
     () => getHolyGrailSeedData(appSettings, true),
     []
   );
-
+  const all = flattenObject(holyGrailSeedData);
+  Object.keys(items).forEach((name) =>
+  {
+    
+  });
   const holyGrailStats = useMemo(
     () => computeStats(items, ethItems, holyGrailSeedData, ethGrailSeedData, appSettings, playSound),
     [

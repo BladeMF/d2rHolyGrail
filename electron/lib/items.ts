@@ -113,7 +113,7 @@ class ItemsStore {
       }
     });
   }
-  
+
   saveManualEthItem = (itemId: string, count: number) => {
     if (count > 0) {
       this.currentData.ethItems[itemId] = this.createManualItem(count);
@@ -289,7 +289,7 @@ class ItemsStore {
               ilevel: item.level,
               socketed: !!item.socketed,
             }
-            let key: 'items' | 'ethItems' = settings.grailType === GrailType.Each &&   savedItem.ethereal ? 'ethItems' : 'items';
+            let key: 'items' | 'ethItems' = settings.grailType === GrailType.Each && savedItem.ethereal ? 'ethItems' : 'items';
             if (results[key][name]) {
               if (!results[key][name].inSaves[saveName]) {
                 results[key][name].inSaves[saveName] = [];
@@ -301,7 +301,7 @@ class ItemsStore {
                 inSaves: {},
                 type: item.type,
               }
-              results[key][name].inSaves[saveName] = [ savedItem ];
+              results[key][name].inSaves[saveName] = [savedItem];
             }
             if (isRune(item) && !item.socketed) {
               if (results.availableRunes[name]) {
@@ -315,7 +315,7 @@ class ItemsStore {
                   inSaves: {},
                   type: item.type,
                 }
-                results.availableRunes[name].inSaves[saveName] = [ savedItem ];
+                results.availableRunes[name].inSaves[saveName] = [savedItem];
               }
             }
             results.stats[saveName] = (results.stats[saveName] || 0) + 1;

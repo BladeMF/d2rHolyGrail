@@ -4,9 +4,25 @@ import { Trans, useTranslation } from 'react-i18next';
 import DoneIcon from '@mui/icons-material/Done';
 import merge from "ts-deepmerge";
 
-import { IUniqueArmors, IUniqueWeapons, IUniqueOther, ISetItems } from 'd2-holy-grail/client/src/common/definitions/union/IHolyGrailData';
-import { IEthUniqueArmors, IEthUniqueOther, IEthUniqueWeapons } from 'd2-holy-grail/client/src/common/definitions/union/IEthGrailData';
-import { AvailableRunes, GameMode, GameVersion, GrailType, HolyGrailStats, ItemNotes, ItemsInSaves, RuneType, SaveFileStats, Settings } from '../../@types/main.d';
+import {
+  AvailableRunes,
+  GameMode,
+  GameVersion,
+  GrailType,
+  HolyGrailStats,
+  ItemNotes,
+  ItemsInSaves,
+  RuneType,
+  SaveFileStats,
+  Settings,
+  IUniqueArmors,
+  IUniqueWeapons,
+  IUniqueOther,
+  ISetItems,
+  IEthUniqueArmors,
+  IEthUniqueOther,
+  IEthUniqueWeapons,
+} from '../../@types/main.d';
 
 import runeBgImg from '../../../assets/rune.svg';
 
@@ -102,7 +118,6 @@ export function TabPanel(props: TabPanelProps) {
     if (itemList) {
       flatItems = flattenObject(items || {}, getCacheKey(index, false, grailType));
       ethFlatItems = flattenObject(ethItems || {}, getCacheKey(index, true, grailType));
-    
       const shouldDisplayItem = (itemName: string): boolean => {
         if (appSettings.grailType === GrailType.Ethereal && !ethFlatItems[itemName]) {
           return false;

@@ -6,7 +6,7 @@ import { Server, Socket } from "socket.io";
 import { CSP_HEADER } from '../main';
 import settingsStore from './settings';
 import itemsDatabase from './items';
-import getPort, {portNumbers} from 'get-port';
+import getPort, { portNumbers } from 'get-port';
 
 // these constants are set by the build stage
 declare const STREAM_WEBPACK_ENTRY: string;
@@ -17,7 +17,7 @@ export let streamPort = 3666;
 export async function setupStreamFeed() {
   const streamApp = express();
   const server = http.createServer(streamApp);
-    const io = new Server(server, {
+  const io = new Server(server, {
     serveClient: false,
   });
 
@@ -25,7 +25,7 @@ export async function setupStreamFeed() {
     if (STREAM_WEBPACK_ENTRY.startsWith("http")) {
       request(STREAM_WEBPACK_ENTRY)
         .on("response", remoteRes => {
-            remoteRes.headers["content-security-policy"] = CSP_HEADER;
+          remoteRes.headers["content-security-policy"] = CSP_HEADER;
         })
         .pipe(res);
     } else {
@@ -48,7 +48,7 @@ export async function setupStreamFeed() {
     });
   });
 
-  streamPort = await getPort({port: portNumbers(3666, 3766)});
+  streamPort = await getPort({ port: portNumbers(3666, 3766) });
   server.listen(streamPort);
 }
 

@@ -5,6 +5,7 @@ module.exports = [
   },
   {
     test: /\.(m?js|node)$/,
+    exclude: /node_modules[\\/]get-port[\\/]/,
     parser: { amd: false },
     use: {
       loader: '@marshallofsound/webpack-asset-relocator-loader',
@@ -15,7 +16,7 @@ module.exports = [
   },
   {
     test: /\.(js|ts|tsx)$/,
-    exclude: /node_modules\/(?!(d2-holy-grail)\/).*/,
+    exclude: /node_modules/,
     use: {
       loader: 'babel-loader'
     }

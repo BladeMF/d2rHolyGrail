@@ -1,14 +1,32 @@
 import { IItem } from '@dschu012/d2s/lib/d2/types';
-import { IEthGrailData, IEthUniqueArmors, IEthUniqueOther, IEthUniqueWeapons } from 'd2-holy-grail/client/src/common/definitions/union/IEthGrailData';
-import { ISetItems, IUniqueArmors, IUniqueOther, IUniqueWeapons } from 'd2-holy-grail/client/src/common/definitions/union/IHolyGrailData';
 import { runesSeed, runewordsSeed } from '../../electron/lib/holyGrailSeedData';
 import { runewordsMapping } from '../../electron/lib/runewordsMapping';
-import { AvailableRunes, GameMode, GameVersion, GrailType, HolyGrailSeed, HolyGrailStats, Item, ItemsInSaves, Settings, Stats } from '../@types/main.d';
+import
+  {
+    AvailableRunes,
+    GameMode,
+    GameVersion,
+    GrailType,
+    HolyGrailSeed,
+    HolyGrailStats,
+    Item,
+    ItemsInSaves,
+    Settings,
+    Stats,
+    IEthGrailData,
+    IEthUniqueArmors,
+    IEthUniqueOther,
+    IEthUniqueWeapons,
+    ISetItems,
+    IUniqueArmors,
+    IUniqueOther,
+    IUniqueWeapons,
+  } from '../@types/main.d';
 
 export const simplifyItemName = (name: string): string => name.replace(/[^a-z0-9]/gi, '').toLowerCase();
 export const isRune = (item: Item | IItem): boolean => !!item.type && !!item.type.match(/^r[0-3][0-9]$/);
 
-export type ItemNames = {[itemId: string]: {}};
+export type ItemNames = { [itemId: string]: {} };
 export type FlatItemsCache = {
   runes: ItemNames,
   runewords: ItemNames,
@@ -54,7 +72,8 @@ const flatItemsCache: FlatItemsCache = {
   ethall: {},
 };
 
-export const buildFlattenObjectCacheKey = (cacheKey: keyof FlatItemsCache, settings: Settings): keyof FlatItemsCache => {
+export const buildFlattenObjectCacheKey = (cacheKey: keyof FlatItemsCache, settings: Settings): keyof FlatItemsCache =>
+{
   const shouldHideNormalEthItems = settings.grailType === GrailType.Each || settings.grailType === GrailType.Normal;
   return `${cacheKey}${settings.grailRunes ? 'R' : ''}${settings.grailRunewords ? 'W' : ''}${shouldHideNormalEthItems ? 'E' : ''}` as keyof FlatItemsCache;
 }
@@ -63,10 +82,13 @@ export const buildFlattenObjectCacheKey = (cacheKey: keyof FlatItemsCache, setti
 export const flattenObject = (
   object: any,
   cacheKey: keyof FlatItemsCache | null = null
-): ItemNames => {
+): ItemNames =>
+{
 
-  const _flattenObject = (object: any, flat: ItemNames) => {
-    Object.keys(object).forEach((key: any) => {
+  const _flattenObject = (object: any, flat: ItemNames) =>
+  {
+    Object.keys(object).forEach((key: any) =>
+    {
       if (typeof object[key] === 'object' && Object.keys(object[key]).length > 0) {
         _flattenObject(object[key], flat);
       } else {
@@ -76,7 +98,7 @@ export const flattenObject = (
   }
 
   if (!cacheKey || !flatItemsCache[cacheKey] || Object.keys(flatItemsCache[cacheKey]).length === 0) {
-    const flat: {[itemId: string]: {}} = {};
+    const flat: { [itemId: string]: {} } = {};
     _flattenObject(object, flat);
     if (cacheKey) {
       flatItemsCache[cacheKey] = flat;
@@ -99,11 +121,12 @@ type StatsColl = {
 export const computeSubStats = (
   items: ItemsInSaves,
   ethItems: ItemsInSaves,
-  template: {[itemId: string]: {}} | IUniqueArmors | IUniqueWeapons | IUniqueOther | ISetItems | null,
-  ethTemplate: {[itemId: string]: {}} | IEthUniqueArmors | IEthUniqueWeapons | IEthUniqueOther | null,
+  template: { [itemId: string]: {} } | IUniqueArmors | IUniqueWeapons | IUniqueOther | ISetItems | null,
+  ethTemplate: { [itemId: string]: {} } | IEthUniqueArmors | IEthUniqueWeapons | IEthUniqueOther | null,
   settings: Settings,
   cacheKey: keyof FlatItemsCache | null,
-): StatsColl => {
+): StatsColl =>
+{
   const normalFlat = template ? flattenObject(template, cacheKey) : {};
   /* @ts-ignore */
   const ethFlat = ethTemplate ? flattenObject(ethTemplate, 'eth' + cacheKey) : {};
@@ -113,15 +136,16 @@ export const computeSubStats = (
   }
 
   let runesCount = 0;
-  const runesFound: {[runeId: string]: boolean} = {};
+  const runesFound: { [runeId: string]: boolean } = {};
   let runewordsCount = 0;
-  const runewordsFound: {[runewordId: string]: boolean} = {};
+  const runewordsFound: { [runewordId: string]: boolean } = {};
   let normalCount = 0;
-  const normalFound: {[itemId: string]: boolean} = {};
+  const normalFound: { [itemId: string]: boolean } = {};
   let etherealCount = 0;
-  const etherealFound: {[itemId: string]: boolean} = {};
+  const etherealFound: { [itemId: string]: boolean } = {};
 
-  Object.keys(flat).forEach(itemId => {
+  Object.keys(flat).forEach(itemId =>
+  {
     const item = items[itemId];
     const ethItem = ethItems[itemId];
     if (!item && !ethItem) {
@@ -163,7 +187,7 @@ export const computeSubStats = (
       if (isNormal && (settings.grailType === GrailType.Normal || settings.grailType === GrailType.Each) && !normalFound[itemId]) {
         normalCount++;
         normalFound[itemId] = true;
-      } 
+      }
     }
   });
 
@@ -217,7 +241,8 @@ export const computeSubStats = (
 
 let prevUniqItemsFound: string[] = [];
 let prevSoundTimestamp = Date.now();
-export const clearPrevUniqItemsFound = () => {
+export const clearPrevUniqItemsFound = () =>
+{
   prevUniqItemsFound = [];
   prevSoundTimestamp = Date.now();
 }
@@ -228,9 +253,10 @@ export const computeStats = (
   ethTemplate: IEthGrailData,
   settings: Settings,
   playSound: null | Function = null,
-): HolyGrailStats => {
+): HolyGrailStats =>
+{
   const shouldHideNormalEthItems = settings.grailType === GrailType.Each || settings.grailType === GrailType.Normal;
-  const runesStats =  computeSubStats(items, ethItems, template.runes || null, null, settings, 'runes');
+  const runesStats = computeSubStats(items, ethItems, template.runes || null, null, settings, 'runes');
   const runewordsStats = computeSubStats(items, ethItems, template.runewords || null, null, settings, 'runewords');
   const armorStats = computeSubStats(items, ethItems, template.uniques.armor, ethTemplate.uniques.armor, settings, 'armor');
   const weaponStats = computeSubStats(items, ethItems, template.uniques.weapons, ethTemplate.uniques.weapons, settings, `weapon${shouldHideNormalEthItems ? 'E' : ''}`);
@@ -249,13 +275,14 @@ export const computeStats = (
     .concat(weaponStats.uniqItemsList)
     .concat(otherStats.uniqItemsList)
     .concat(setsStats.uniqItemsList);
-  
+
   if (settings.gameMode !== GameMode.Manual && playSound && Date.now() - prevSoundTimestamp > 1000) {
     prevSoundTimestamp = Date.now();
     // play sound if new item is found
     if (prevUniqItemsFound.length) {
       for (const itemId of uniqiItemsFound) {
         if (!prevUniqItemsFound.includes(itemId)) {
+          console.log('New item found:', itemId);
           playSound();
           break;
         }
@@ -294,7 +321,8 @@ export const computeStats = (
   };
 }
 
-export const countInSaves = (item: Item) => {
+export const countInSaves = (item: Item) =>
+{
   if (!item.inSaves) return 0;
   return Object.values(item.inSaves).reduce(
     (acc, itemsInSave) => acc + itemsInSave.length,
@@ -320,20 +348,22 @@ export const countInSaves = (item: Item) => {
 // }
 
 // rune holders ordered from saves with most runes of given type
-type RuneHolders = {[saveName: string]: number};
-const getRuneHolders = (targetRune: string, availableRunes: AvailableRunes): RuneHolders => {
+type RuneHolders = { [saveName: string]: number };
+const getRuneHolders = (targetRune: string, availableRunes: AvailableRunes): RuneHolders =>
+{
   if (!availableRunes[targetRune]) {
     return {};
   }
   let runeHolders: RuneHolders = {};
-  Object.entries(availableRunes[targetRune].inSaves).forEach(([saveName, itemsInSave]) => {
+  Object.entries(availableRunes[targetRune].inSaves).forEach(([saveName, itemsInSave]) =>
+  {
     if (!runeHolders[saveName]) {
       runeHolders[saveName] = 0;
     }
     runeHolders[saveName] += itemsInSave.length;
   });
   runeHolders = Object.fromEntries(
-    Object.entries(runeHolders).sort(([,a],[,b]) => b-a)
+    Object.entries(runeHolders).sort(([, a], [, b]) => b - a)
   );
   return runeHolders;
 }

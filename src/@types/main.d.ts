@@ -1,5 +1,3 @@
-import { IHolyGrailData } from 'd2-holy-grail/client/src/common/definitions/union/IHolyGrailData';
-
 export type SaveFileStats = {
   [filename: string]: number | null,
 }
@@ -92,6 +90,35 @@ export type Settings = {
   onlyMissing: boolean,
   enableSounds: boolean,
   includeSocketed: boolean
+}
+
+export type ItemLeafMap = { [itemName: string]: {} };
+export type ItemTierMap = { [tier: string]: ItemLeafMap };
+export type UniqueCategoryMap = { [category: string]: ItemTierMap };
+
+export type IUniqueArmors = UniqueCategoryMap;
+export type IUniqueWeapons = UniqueCategoryMap;
+export type IUniqueOther = UniqueCategoryMap;
+export type ISetItems = { [setName: string]: ItemLeafMap };
+
+export type IHolyGrailData = {
+  uniques: {
+    armor: IUniqueArmors,
+    weapons: IUniqueWeapons,
+    other: IUniqueOther,
+  },
+  sets: ISetItems,
+}
+
+export type IEthUniqueArmors = IUniqueArmors;
+export type IEthUniqueWeapons = IUniqueWeapons;
+export type IEthUniqueOther = IUniqueOther;
+export type IEthGrailData = {
+  uniques: {
+    armor: IEthUniqueArmors,
+    weapons: IEthUniqueWeapons,
+    other: IEthUniqueOther,
+  },
 }
 
 export type HolyGrailSeed = IHolyGrailData & {
