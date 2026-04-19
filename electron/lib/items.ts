@@ -261,7 +261,8 @@ class ItemsStore {
         .then((result) => {
           results.stats[saveName] = 0;
           result.forEach((item) => {
-            let name = item.unique_name || item.set_name || item.rare_name || item.rare_name2 || '';
+            // || item.rare_name?.concat("-", item.rare_name2)
+            let name = item.unique_name || item.set_name || '';
             name = name.toLowerCase().replace(/[^a-z0-9]/gi, '');
             if (name.indexOf('rainbowfacet') !== -1) {
               let type = '';

@@ -5,7 +5,7 @@ export const generatedHolyGrailSeedData = {
     "armor": {
       "helm": {
         "normal": {
-          "War Bonnet": {},
+          "Biggin's Bonnet": {},
           "Tarnhelm": {},
           "Coif of Glory": {},
           "Duskdeep": {},
@@ -15,26 +15,26 @@ export const generatedHolyGrailSeedData = {
           "The Face of Horror": {}
         },
         "exceptional": {
-          "Peasent Crown": {},
+          "Peasant Crown": {},
           "Rockstopper": {},
           "Stealskull": {},
           "Darksight Helm": {},
-          "Valkiry Wing": {},
+          "Valkyrie Wing": {},
           "Crown of Thieves": {},
           "Blackhorn's Face": {},
-          "Vampiregaze": {},
+          "Vampire Gaze": {},
           "Arreat's Face": {},
           "Jalal's Mane": {},
           "Kira's Guardian": {},
-          "Unique Warlock Helm": {}
+          "Hellwarden's Will": {}
         },
         "elite": {
           "Harlequin Crest": {},
           "Veil of Steel": {},
-          "Steelshade": {},
-          "Cerebus": {},
+          "Steel Shade": {},
+          "Cerebus' Bite": {},
           "Demonhorn's Edge": {},
-          "Spiritkeeper": {},
+          "Spirit Keeper": {},
           "Griffon's Eye": {},
           "Nightwing's Veil": {},
           "Crown of Ages": {},
@@ -43,33 +43,33 @@ export const generatedHolyGrailSeedData = {
           "Ravenlore": {},
           "Wolfhowl": {},
           "Halaberd's Reign": {},
-          "Giantskull": {}
+          "Giant Skull": {}
         }
       },
       "chest": {
         "normal": {
           "Greyform": {},
-          "Blinkbats Form": {},
+          "Blinkbat's Form": {},
           "The Centurion": {},
           "Twitchthroe": {},
           "Darkglow": {},
           "Hawkmail": {},
           "Sparking Mail": {},
-          "Venomsward": {},
+          "Venom Ward": {},
           "Iceblink": {},
           "Boneflesh": {},
           "Rockfleece": {},
           "Rattlecage": {},
           "Goldskin": {},
-          "Victors Silk": {},
+          "Silks of the Victor": {},
           "Heavenly Garb": {}
         },
         "exceptional": {
           "The Spirit Shroud": {},
           "Skin of the Vipermagi": {},
-          "Skin of the Flayerd One": {},
-          "Ironpelt": {},
-          "Spiritforge": {},
+          "Skin of the Flayed One": {},
+          "Iron Pelt": {},
+          "Spirit Forge": {},
           "Crow Caw": {},
           "Shaftstop": {},
           "Duriel's Shell": {},
@@ -79,14 +79,14 @@ export const generatedHolyGrailSeedData = {
           "Atma's Wail": {},
           "Black Hades": {},
           "Corpsemourn": {},
-          "Que-Hegan's Wisdon": {}
+          "Que-Hegan's Wisdom": {}
         },
         "elite": {
           "The Gladiator's Bane": {},
           "Arkaine's Valor": {},
           "Tyrael's Might": {},
           "Leviathan": {},
-          "Steel Carapice": {},
+          "Steel Carapace": {},
           "Ormus' Robes": {},
           "Templar's Might": {}
         }
@@ -104,11 +104,11 @@ export const generatedHolyGrailSeedData = {
         },
         "exceptional": {
           "Visceratuant": {},
-          "Mosers Blessed Circle": {},
+          "Moser's Blessed Circle": {},
           "Stormchaser": {},
           "Tiamat's Rebuke": {},
-          "Kerke's Sanctuary": {},
-          "Radimant's Sphere": {},
+          "Gerke's Sanctuary": {},
+          "Radament's Sphere": {},
           "Lidless Wall": {},
           "Lance Guard": {},
           "Homunculus": {},
@@ -118,13 +118,13 @@ export const generatedHolyGrailSeedData = {
           "Blackoak Shield": {},
           "Stormshield": {},
           "Alma Negra": {},
-          "Darkforge Spawn": {},
+          "Darkforce Spawn": {},
           "Boneflame": {},
           "Dragonscale": {},
           "Medusa's Gaze": {},
           "Spirit Ward": {},
           "Spike Thorn": {},
-          "Headhunter's Glory": {}
+          "Head Hunter's Glory": {}
         }
       },
       "gloves": {
@@ -139,11 +139,11 @@ export const generatedHolyGrailSeedData = {
           "Venom Grip": {},
           "Gravepalm": {},
           "Ghoulhide": {},
-          "Lavagout": {},
+          "Lava Gout": {},
           "Hellmouth": {}
         },
         "elite": {
-          "Souldrain": {},
+          "Soul Drainer": {},
           "Dracul's Grasp": {},
           "Steelrend": {}
         }
@@ -160,11 +160,11 @@ export const generatedHolyGrailSeedData = {
           "Infernostride": {},
           "Waterwalk": {},
           "Silkweave": {},
-          "Wartraveler": {},
-          "Gorerider": {}
+          "War Traveler": {},
+          "Gore Rider": {}
         },
         "elite": {
-          "Shadowdancer": {},
+          "Shadow Dancer": {},
           "Sandstorm Trek": {},
           "Marrowwalk": {},
           "Wraithstep": {}
@@ -172,7 +172,7 @@ export const generatedHolyGrailSeedData = {
       },
       "belt": {
         "normal": {
-          "Lenyms Cord": {},
+          "Lenymo": {},
           "Snakecord": {},
           "Nightsmoke": {},
           "Goldwrap": {},
@@ -181,20 +181,20 @@ export const generatedHolyGrailSeedData = {
         "exceptional": {
           "String of Ears": {},
           "Razortail": {},
-          "Gloomstrap": {},
+          "Gloom's Trap": {},
           "Snowclash": {},
-          "Thudergod's Vigor": {}
+          "Thundergod's Vigor": {}
         },
         "elite": {
           "Arachnid Mesh": {},
           "Nosferatu's Coil": {},
-          "Verdugo's Hearty Cord": {},
+          "Verdungo's Hearty Cord": {},
           "Gheed's Wager": {}
         }
       },
       "other": {
         "elite": {
-          "Ars Al'Diablolos": {},
+          "Ars Al'Diabolos": {},
           "Ars Tor'Baalos": {},
           "Ars Dul'Mephistos": {}
         },
@@ -209,13 +209,13 @@ export const generatedHolyGrailSeedData = {
           "The Gnasher": {},
           "Deathspade": {},
           "Bladebone": {},
-          "Mindrend": {},
+          "Skull Splitter": {},
           "Rakescar": {},
-          "Fechmars Axe": {},
+          "Axe of Fechmar": {},
           "Goreshovel": {},
-          "The Chieftan": {},
+          "The Chieftain": {},
           "Brainhew": {},
-          "The Humongous": {}
+          "Humongous": {}
         },
         "exceptional": {
           "Coldkill": {},
@@ -227,14 +227,14 @@ export const generatedHolyGrailSeedData = {
           "Spellsteel": {},
           "Stormrider": {},
           "Boneslayer Blade": {},
-          "The Minataur": {}
+          "The Minotaur": {}
         },
         "elite": {
           "Hellslayer": {},
           "Messerschmidt's Reaver": {},
-          "Razoredge": {},
-          "Runemaster": {},
-          "Deathcleaver": {},
+          "Razor's Edge": {},
+          "Rune Master": {},
+          "Death Cleaver": {},
           "Executioner's Justice": {},
           "Ethereal Edge": {},
           "Cranebeak": {}
@@ -242,10 +242,10 @@ export const generatedHolyGrailSeedData = {
       },
       "wand": {
         "normal": {
-          "Iros Torch": {},
-          "Maelstromwrath": {},
+          "Torch of Iro": {},
+          "Maelstrom": {},
           "Gravenspine": {},
-          "Umes Lament": {}
+          "Ume's Lament": {}
         },
         "exceptional": {
           "Suicide Branch": {},
@@ -254,7 +254,7 @@ export const generatedHolyGrailSeedData = {
           "Blackhand Key": {}
         },
         "elite": {
-          "Deaths's Web": {},
+          "Death's Web": {},
           "Boneshade": {}
         }
       },
@@ -268,7 +268,7 @@ export const generatedHolyGrailSeedData = {
           "Fleshrender": {}
         },
         "elite": {
-          "Demonlimb": {},
+          "Demon Limb": {},
           "Nord's Tenderizer": {}
         }
       },
@@ -285,19 +285,19 @@ export const generatedHolyGrailSeedData = {
         },
         "elite": {
           "Heaven's Light": {},
-          "Ironward": {},
-          "The Reedeemer": {}
+          "Astreon's Iron Ward": {},
+          "The Redeemer": {}
         }
       },
       "mace": {
         "normal": {
           "Crushflange": {},
           "Bloodrise": {},
-          "The Generals Tan Do Li Ga": {}
+          "The General's Tan Do Li Ga": {}
         },
         "all": {
-          "KhalimFlail": {},
-          "SuperKhalimFlail": {}
+          "Khalim's Flail": {},
+          "Khalim's Will": {}
         },
         "exceptional": {
           "Sureshrill Frost": {},
@@ -313,7 +313,7 @@ export const generatedHolyGrailSeedData = {
       "hammer": {
         "normal": {
           "Ironstone": {},
-          "Bonesob": {},
+          "Bonesnap": {},
           "Steeldriver": {},
           "Hell Forge Hammer": {}
         },
@@ -327,22 +327,22 @@ export const generatedHolyGrailSeedData = {
           "The Cranium Basher": {},
           "Stone Crusher": {},
           "Windhammer": {},
-          "Earthshifter": {}
+          "Earth Shifter": {}
         }
       },
       "sword": {
         "normal": {
-          "Rixots Keen": {},
+          "Rixot's Keen": {},
           "Blood Crescent": {},
-          "Krintizs Skewer": {},
+          "Skewer of Krintiz": {},
           "Gleamscythe": {},
           "Azurewrath": {},
-          "Griswolds Edge": {},
+          "Griswold's Edge": {},
           "Hellplague": {},
-          "Culwens Point": {},
+          "Culwen's Point": {},
           "Shadowfang": {},
           "Soulflay": {},
-          "Kinemils Awl": {},
+          "Kinemil's Awl": {},
           "Blacktongue": {},
           "Ripsaw": {},
           "The Patriarch": {}
@@ -355,7 +355,7 @@ export const generatedHolyGrailSeedData = {
           "Ginther's Rift": {},
           "Headstriker": {},
           "Plague Bearer": {},
-          "The Atlantian": {},
+          "The Atlantean": {},
           "Crainte Vomir": {},
           "Bing Sz Wang": {},
           "The Vile Husk": {},
@@ -368,7 +368,7 @@ export const generatedHolyGrailSeedData = {
           "Doombringer": {},
           "The Grandfather": {},
           "Bloodmoon": {},
-          "Djinnslayer": {},
+          "Djinn Slayer": {},
           "Azurewrath": {},
           "Flamebellow": {},
           "Frostwind": {},
@@ -380,7 +380,7 @@ export const generatedHolyGrailSeedData = {
           "Gull": {},
           "The Diggler": {},
           "The Jade Tan Do": {},
-          "Irices Shard": {}
+          "Spectral Shard": {}
         },
         "exceptional": {
           "Spineripper": {},
@@ -412,13 +412,13 @@ export const generatedHolyGrailSeedData = {
         },
         "elite": {
           "Viperfork": {},
-          "Steelpillar": {},
+          "Steel Pillar": {},
           "Arioc's Needle": {}
         }
       },
       "polearm": {
         "normal": {
-          "Dimoaks Hew": {},
+          "Dimoak's Hew": {},
           "Steelgoad": {},
           "Soul Harvest": {},
           "The Battlebranch": {},
@@ -444,7 +444,7 @@ export const generatedHolyGrailSeedData = {
         "normal": {
           "Bane Ash": {},
           "Serpent Lord": {},
-          "Lazarus Spire": {},
+          "Spire of Lazarus": {},
           "The Salamander": {},
           "The Iron Jang Bong": {},
           "Staff of Kings": {},
@@ -455,7 +455,7 @@ export const generatedHolyGrailSeedData = {
           "Ribcracker": {},
           "Chromatic Ire": {},
           "Warpspear": {},
-          "Skullcollector": {}
+          "Skull Collector": {}
         },
         "elite": {
           "Mang Song's Lesson": {},
@@ -466,9 +466,9 @@ export const generatedHolyGrailSeedData = {
         "normal": {
           "Pluckeye": {},
           "Witherstring": {},
-          "Rimeraven": {},
-          "Piercerib": {},
-          "Pullspite": {},
+          "Raven Claw": {},
+          "Rogue's Bow": {},
+          "Stormstrike": {},
           "Wizendraw": {},
           "Hellclap": {},
           "Blastbark": {}
@@ -478,10 +478,10 @@ export const generatedHolyGrailSeedData = {
           "Riphook": {},
           "Kuko Shakaku": {},
           "Endlesshail": {},
-          "Whichwild String": {},
+          "Witchwild String": {},
           "Cliffkiller": {},
           "Magewrath": {},
-          "Godstrike Arch": {}
+          "Goldstrike Arch": {}
         },
         "elite": {
           "Eaglehorn": {},
@@ -494,16 +494,16 @@ export const generatedHolyGrailSeedData = {
           "Leadcrow": {},
           "Ichorsting": {},
           "Hellcast": {},
-          "Doomspittle": {}
+          "Doomslinger": {}
         },
         "exceptional": {
           "Langer Briser": {},
-          "Pus Spiter": {},
+          "Pus Spitter": {},
           "Buriza-Do Kyanon": {},
           "Demon Machine": {}
         },
         "elite": {
-          "Gutsiphon": {},
+          "Gut Siphon": {},
           "Hellrack": {}
         }
       },
@@ -520,7 +520,7 @@ export const generatedHolyGrailSeedData = {
           "Lycander's Aim": {}
         },
         "elite": {
-          "Bloodraven's Charge": {}
+          "Blood Raven's Charge": {}
         }
       },
       "amazon spear": {
@@ -536,17 +536,17 @@ export const generatedHolyGrailSeedData = {
           "The Oculus": {}
         },
         "elite": {
-          "Fathom": {},
-          "Eschuta's temper": {}
+          "Death's Fathom": {},
+          "Eschuta's Temper": {}
         }
       },
       "assassin katars": {
         "exceptional": {
-          "Cutthroat1": {}
+          "Bartuc's Cut-Throat": {}
         },
         "elite": {
-          "Jadetalon": {},
-          "Shadowkiller": {},
+          "Jade Talon": {},
+          "Shadow Killer": {},
           "Firelizard's Talons": {}
         }
       },
@@ -571,7 +571,7 @@ export const generatedHolyGrailSeedData = {
         "elite": {
           "Gargoyle's Bite": {},
           "Demon's Arch": {},
-          "Wraithflight": {}
+          "Wraith Flight": {}
         }
       }
     },
@@ -600,13 +600,12 @@ export const generatedHolyGrailSeedData = {
           "Manald Heal": {},
           "The Stone of Jordan": {},
           "Constricting Ring": {},
-          "Bul Katho's Wedding Band": {},
+          "Bul-Kathos' Wedding Band": {},
           "Dwarf Star": {},
           "Raven Frost": {},
           "Nature's Peace": {},
-          "Wisp": {},
-          "Carrion Wind": {},
           "Sling": {},
+          "Carrion Wind": {},
           "Opalvein": {}
         }
       },
@@ -752,7 +751,7 @@ export const generatedHolyGrailSeedData = {
     "Aldur's Watchtower": {
       "Aldur's Stony Gaze": {},
       "Aldur's Deception": {},
-      "Aldur's Gauntlet": {},
+      "Aldur's Rhythm": {},
       "Aldur's Advance": {}
     },
     "Immortal King": {
@@ -764,16 +763,16 @@ export const generatedHolyGrailSeedData = {
       "Immortal King's Stone Crusher": {}
     },
     "Tal Rasha's Wrappings": {
-      "Tal Rasha's Fire-Spun Cloth": {},
+      "Tal Rasha's Fine-Spun Cloth": {},
       "Tal Rasha's Adjudication": {},
       "Tal Rasha's Lidless Eye": {},
-      "Tal Rasha's Howling Wind": {},
+      "Tal Rasha's Guardianship": {},
       "Tal Rasha's Horadric Crest": {}
     },
     "Griswold's Legacy": {
       "Griswold's Valor": {},
       "Griswold's Heart": {},
-      "Griswolds's Redemption": {},
+      "Griswold's Redemption": {},
       "Griswold's Honor": {}
     },
     "Trang-Oul's Avatar": {
@@ -794,25 +793,25 @@ export const generatedHolyGrailSeedData = {
       "Telling of Beads": {},
       "Laying of Hands": {},
       "Rite of Passage": {},
-      "Spiritual Custodian": {},
+      "Dark Adherent": {},
       "Credendum": {}
     },
     "Heaven's Brethren": {
       "Dangoon's Teaching": {},
-      "Heaven's Taebaek": {},
-      "Haemosu's Adament": {},
+      "Taebaek's Glory": {},
+      "Haemosu's Adamant": {},
       "Ondal's Almighty": {}
     },
     "Orphan's Call": {
       "Guillaume's Face": {},
       "Wilhelm's Pride": {},
       "Magnus' Skin": {},
-      "Wihtstan's Guard": {}
+      "Whitstan's Guard": {}
     },
     "Hwanin's Majesty": {
       "Hwanin's Splendor": {},
       "Hwanin's Refuge": {},
-      "Hwanin's Seal": {},
+      "Hwanin's Blessing": {},
       "Hwanin's Justice": {}
     },
     "Sazabi's Grand Tribute": {
@@ -827,7 +826,7 @@ export const generatedHolyGrailSeedData = {
     "Cow King's Leathers": {
       "Cow King's Horns": {},
       "Cow King's Hide": {},
-      "Cow King's Hoofs": {}
+      "Cow King's Hooves": {}
     },
     "Naj's Ancient Set": {
       "Naj's Puzzler": {},
@@ -835,10 +834,10 @@ export const generatedHolyGrailSeedData = {
       "Naj's Circlet": {}
     },
     "McAuley's Folly": {
-      "McAuley's Paragon": {},
-      "McAuley's Riprap": {},
-      "McAuley's Taboo": {},
-      "McAuley's Superstition": {}
+      "Sander's Paragon": {},
+      "Sander's Riprap": {},
+      "Sander's Taboo": {},
+      "Sander's Superstition": {}
     },
     "Warlord's Glory": {
       "Warlord's Conquest": {},

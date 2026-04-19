@@ -131,9 +131,7 @@ export default function Popup({
               {Object.keys(saveFiles).map(saveFile => <Chip
                 key={saveFile}
                 label={
-                  saveFiles[saveFile].length > 1
-                    ? <>{saveFile}<sub>&nbsp;x{saveFiles[saveFile].length}</sub></>
-                    : saveFile
+                  <>{saveFile}&nbsp;<small>(ilvl: {saveFiles[saveFile].map(item=>item.ilevel).join(', ')})</small></>
                 }
                 style={{ marginRight: 5 }}
               />)}
@@ -145,9 +143,7 @@ export default function Popup({
                 variant='outlined'
                 key={saveFile}
                 label={
-                  ethSaveFiles[saveFile].length > 1
-                  ? <>{saveFile}<sub>&nbsp;x{ethSaveFiles[saveFile].length}</sub></>
-                    : saveFile
+                  <>{saveFile}&nbsp;<small>(ilvl: {ethSaveFiles[saveFile].map(item=>item.ilevel).join(', ')})</small></>
                 }
                 style={{ marginRight: 5 }}
               />)}
