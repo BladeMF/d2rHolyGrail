@@ -1016,9 +1016,9 @@
     ajv "^6.12.0"
     ajv-keywords "^3.4.1"
 
-"@dschu012/d2s@https://github.com/viniciusrezende/d2s#feat/support-reign-of-warlock":
+"@dschu012/d2s@https://github.com/blademf/d2s#feat/support-reign-of-warlock":
   version "2.0.36"
-  resolved "git+ssh://git@github.com/viniciusrezende/d2s.git#96adaa230f673498772edd63906ddfc0f1c2e141"
+  resolved "git+ssh://git@github.com/blademf/d2s.git#c88fb456dd0e613895ff7f8e6ee49bacf0ccd7a6"
 
 "@electron-forge/async-ora@6.0.0-beta.63":
   version "6.0.0-beta.63"
