@@ -1,4 +1,4 @@
-import { useState, ReactChild } from 'react';
+import { useState, ReactChild, MouseEvent } from 'react';
 import { styled } from '@mui/material/styles';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -39,6 +39,99 @@ type PopupProps = {
   itemNote: string,
 }
 
+type OwnedItemsSelection = {
+  entries: {
+    saveFile: string,
+    ethereal: boolean,
+    items: ItemDetails[],
+  }[],
+}
+
+type OwnedItemDetailsProps = {
+  selection: OwnedItemsSelection | null,
+  onClose: () => void,
+  itemName: string,
+}
+
+function OwnedItemDetails({ selection, onClose, itemName }: OwnedItemDetailsProps) {
+  const { t } = useTranslation();
+  if (!selection) return null;
+
+  return (
+    <Dialog open fullWidth maxWidth="sm" onClose={onClose}>
+      <DialogTitle>
+        {selection.entries.length === 1 ? selection.entries[0].saveFile : t('Owned items')}
+        <IconButton aria-label="close" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent dividers>
+        {selection.entries.map(entry => (
+          <div key={`${entry.saveFile}-${entry.ethereal}`}>
+            {selection.entries.length > 1 &&
+              <Typography variant="h5" sx={{ mt: 1 }}>
+                {entry.saveFile}{entry.ethereal ? ` - ${t('Ethereal')}` : ''}
+              </Typography>
+            }
+            {entry.items.map((item, index) => (
+              <div key={`${entry.saveFile}-${entry.ethereal}-${index}`} style={{ marginBottom: 24 }}>
+                <Typography variant="h6">
+                  {itemName} #{index + 1}{item.ethereal ? ` - ${t('Ethereal')}` : ''}
+                </Typography>
+                <Table size="small">
+                  <TableBody>
+                    <ItemStatRow label={t('Quality')} value={item.quality || null} />
+                    <ItemStatRow label={t('Base')} value={item.baseName || null} />
+                    <ItemStatRow label={t('Item level')} value={item.ilevel} />
+                    <ItemStatRow label={t('Personalized')} value={item.personalizedName || null} />
+                    <ItemStatRow label={t('Identified')} value={item.identified === undefined ? null : item.identified ? t('Yes') : t('No')} />
+                    <ItemStatRow label={t('Defense')} value={item.defense ?? null} />
+                    <ItemStatRow label={t('Damage')} value={formatDamage(item.damage?.min, item.damage?.max)} />
+                    <ItemStatRow label={t('Two-hand damage')} value={formatDamage(item.damage?.twoHandMin, item.damage?.twoHandMax)} />
+                    <ItemStatRow label={t('Durability')} value={formatDurability(item.currentDurability, item.maxDurability)} />
+                    <ItemStatRow label={t('Required strength')} value={item.requiredStrength ?? null} />
+                    <ItemStatRow label={t('Required dexterity')} value={item.requiredDexterity ?? null} />
+                    <ItemStatRow label={t('Sockets')} value={item.sockets ?? null} />
+                    <ItemStatRow label={t('Socketed items')} value={(item.socketedItems || []).join(', ') || null} />
+                  </TableBody>
+                </Table>
+                {!!item.magicAttributes?.length &&
+                  <div style={{ marginTop: 12 }}>
+                    <Typography variant="subtitle2">{t('Stats')}</Typography>
+                    {item.magicAttributes.map((attribute, attributeIndex) =>
+                      <Typography key={`${attributeIndex}-${attribute}`} variant="body2">{attribute}</Typography>
+                    )}
+                  </div>
+                }
+              </div>
+            ))}
+          </div>
+        ))}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ItemStatRow({ label, value }: { label: string, value: string | number | null }) {
+  if (value === null || value === undefined || value === '') return null;
+  return (
+    <TableRow>
+      <TableCell component="th" scope="row">{label}</TableCell>
+      <TableCell>{value}</TableCell>
+    </TableRow>
+  );
+}
+
+function formatDamage(min?: number | null, max?: number | null): string | null {
+  if (min == null || max == null) return null;
+  return `${min} - ${max}`;
+}
+
+function formatDurability(current?: number | null, max?: number | null): string | null {
+  if (current == null || max == null) return null;
+  return `${current} / ${max}`;
+}
+
 export default function Popup({
   itemType,
   itemName,
@@ -54,6 +147,7 @@ export default function Popup({
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState('');
   const [drop, setDrop] = useState<ReactChild | null>(null);
+  const [ownedItemsSelection, setOwnedItemsSelection] = useState<OwnedItemsSelection | null>(null);
 
   const diablo2ioUrl = diablo2ioMapping[itemName] || 'https://diablo2.io/';
 
@@ -100,9 +194,30 @@ export default function Popup({
     setNoteOpen(false);
   }
 
+  const handleOwnedItemsContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    const saveEntries = [
+      ...Object.keys(saveFiles).map(saveFile => ({ saveFile, items: saveFiles[saveFile] })),
+      ...Object.keys(ethSaveFiles).map(saveFile => ({ saveFile, items: ethSaveFiles[saveFile] })),
+    ];
+    if (saveEntries.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOwnedItemsSelection({
+      entries: saveEntries.map(({ saveFile, items }) => ({
+        saveFile,
+        ethereal: !!items[0]?.ethereal,
+        items,
+      })),
+    });
+  };
+
   return (
     <>
-      <div onClick={handleClickOpen} style={{ position: 'relative' }}>
+      <div
+        onClick={handleClickOpen}
+        onContextMenu={handleOwnedItemsContextMenu}
+        style={{ position: 'relative' }}
+      >
         {children}
         {open && !drop && <div><HourglassEmptyIcon fontSize="small" style={{ position: 'absolute', top: 15, right: 20 }} /></div>}
       </div>
@@ -130,6 +245,8 @@ export default function Popup({
             <small style={{ fontSize: '11pt', fontWeight: 'normal' }}>
               {Object.keys(saveFiles).map(saveFile => <Chip
                 key={saveFile}
+                clickable
+                onClick={() => setOwnedItemsSelection({ entries: [{ saveFile, ethereal: false, items: saveFiles[saveFile] }] })}
                 label={
                   <>{saveFile}&nbsp;<small>(ilvl: {saveFiles[saveFile].map(item=>item.ilevel).join(', ')})</small></>
                 }
@@ -142,6 +259,8 @@ export default function Popup({
               {Object.keys(ethSaveFiles).map(saveFile => <Chip
                 variant='outlined'
                 key={saveFile}
+                clickable
+                onClick={() => setOwnedItemsSelection({ entries: [{ saveFile, ethereal: true, items: ethSaveFiles[saveFile] }] })}
                 label={
                   <>{saveFile}&nbsp;<small>(ilvl: {ethSaveFiles[saveFile].map(item=>item.ilevel).join(', ')})</small></>
                 }
@@ -239,6 +358,11 @@ export default function Popup({
           <Button onClick={handleNoteChanged}><Trans>Save</Trans></Button>
         </DialogActions>
       </Dialog>
+      <OwnedItemDetails
+        itemName={fullItemName}
+        selection={ownedItemsSelection}
+        onClose={() => setOwnedItemsSelection(null)}
+      />
     </>  
   );
 }

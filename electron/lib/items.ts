@@ -285,10 +285,44 @@ class ItemsStore {
             } else if (name === '') {
               return;
             };
+            const displayedAttributes = item.displayed_combined_magic_attributes ||
+              [
+                ...(item.displayed_magic_attributes || []),
+                ...(item.displayed_runeword_attributes || []),
+              ];
             const savedItem: ItemDetails = {
               ethereal: !!item.ethereal,
               ilevel: item.level,
               socketed: !!item.socketed,
+              identified: !!item.identified,
+              personalizedName: item.personalized_name || null,
+              quality: item.item_quality == null ? null : ['Normal', 'Exceptional', 'Elite'][item.item_quality],
+              baseName: item.type_name || item.type || null,
+              defense: item.defense_rating || null,
+              maxDurability: item.max_durability || null,
+              currentDurability: item.current_durability || null,
+              requiredStrength: item.reqstr || null,
+              requiredDexterity: item.reqdex || null,
+              sockets: item.total_nr_of_sockets || item.nr_of_items_in_sockets || null,
+              socketedItems: (item.socketed_items || []).map(socketedItem => socketedItem.unique_name || socketedItem.set_name || socketedItem.type_name || socketedItem.type),
+              damage: item.base_damage ? {
+                min: item.base_damage.mindam || null,
+                max: item.base_damage.maxdam || null,
+                twoHandMin: item.base_damage.twohandmindam || null,
+                twoHandMax: item.base_damage.twohandmaxdam || null,
+              } : null,
+              magicAttributes: Array.from(new Set(
+                displayedAttributes
+                  .filter(attribute => attribute.visible !== false)
+                  .map(attribute => attribute.description)
+                  .filter(Boolean)
+              )),
+              attributeNames: Array.from(new Set(
+                displayedAttributes
+                  .filter(attribute => attribute.visible !== false)
+                  .map(attribute => attribute.name)
+                  .filter(Boolean)
+              )),
             }
             let key: 'items' | 'ethItems' = settings.grailType === GrailType.Each && savedItem.ethereal ? 'ethItems' : 'items';
             if (results[key][name]) {

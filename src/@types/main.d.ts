@@ -12,6 +12,25 @@ export type ItemDetails = {
   ethereal: boolean,
   ilevel: number | null,
   socketed: boolean,
+  identified: boolean,
+  personalizedName: string | null,
+  quality: string | null,
+  baseName: string | null,
+  defense: number | null,
+  maxDurability: number | null,
+  currentDurability: number | null,
+  requiredStrength: number | null,
+  requiredDexterity: number | null,
+  sockets: number | null,
+  socketedItems: string[],
+  damage: {
+    min: number | null,
+    max: number | null,
+    twoHandMin: number | null,
+    twoHandMax: number | null,
+  } | null,
+  magicAttributes: string[],
+  attributeNames: string[],
 }
 
 export type ItemsInSaves = {
