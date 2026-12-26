@@ -8,6 +8,21 @@ export type Item = {
   inSaves: {[saveName: string]: ItemDetails[]},
 }
 
+export type InventoryItem = Item & {
+  category: string,
+  ethereal: boolean,
+  sockets: number,
+  rarity: string,
+  baseName: string | null,
+}
+
+export type InventoryItems = {
+  [itemName: string]: InventoryItem,
+}
+
+export type BaseItem = InventoryItem;
+export type BasesInSaves = InventoryItems;
+
 export type ItemDetails = {
   ethereal: boolean,
   ilevel: number | null,
@@ -31,6 +46,7 @@ export type ItemDetails = {
   } | null,
   magicAttributes: string[],
   attributeNames: string[],
+  rarity: string | null,
 }
 
 export type ItemsInSaves = {
@@ -46,6 +62,9 @@ export type SavesHistory = {
 export type FileReaderResponse = {
   items: ItemsInSaves,
   ethItems: ItemsInSaves,
+  bases: BasesInSaves,
+  jewelry: InventoryItems,
+  charms: InventoryItems,
   stats: SaveFileStats,
   availableRunes: AvailableRunes,
 }
@@ -60,6 +79,9 @@ export type AvailableRunes = {[runeId: string]: Item};
 export type ParsedFileReaderResponse = {
   items: ItemsInSaves,
   ethItems: ItemsInSaves,
+  bases: BasesInSaves,
+  jewelry: InventoryItems,
+  charms: InventoryItems,
   stats: SaveFileStats,
   availableRunes: AvailableRunes
 }

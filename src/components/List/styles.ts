@@ -35,6 +35,16 @@ export const Image = styled.img`
 
 export const ButtonPanel = styled.div`
   float: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 65%;
+
+  @media (max-width: 1100px) {
+    max-width: 100%;
+  }
 `
 
 export const CountLabelContainer = styled.div`

@@ -18,6 +18,7 @@ import { diablo2ioMapping } from '../../../electron/lib/diablo2ioMapping';
 import { Trans, useTranslation } from 'react-i18next';
 import DropCalcSettings from '../Settings/DropCalcSettings';
 import { PopupTitle } from './styles';
+import { grey } from '@mui/material/colors';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -39,7 +40,7 @@ type PopupProps = {
   itemNote: string,
 }
 
-type OwnedItemsSelection = {
+export type OwnedItemsSelection = {
   entries: {
     saveFile: string,
     ethereal: boolean,
@@ -53,38 +54,58 @@ type OwnedItemDetailsProps = {
   itemName: string,
 }
 
-function OwnedItemDetails({ selection, onClose, itemName }: OwnedItemDetailsProps) {
+/*
+ * BEHAVIOR
+ * Arguments: accepts selected save-file item copies, a close callback, and the displayed item name.
+ * Requirements: none beyond the rendered React/i18n application.
+ * Shows the existing detailed stats dialog for every selected item copy and returns no value.
+ */
+export function OwnedItemDetails({ selection, onClose, itemName }: OwnedItemDetailsProps) {
   const { t } = useTranslation();
   if (!selection) return null;
+  const firstItem = selection.entries[0]?.items[0];
 
   return (
     <Dialog open fullWidth maxWidth="sm" onClose={onClose}>
       <DialogTitle>
-        {selection.entries.length === 1 ? selection.entries[0].saveFile : t('Owned items')}
+        {itemName}
         <IconButton aria-label="close" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
           <CloseIcon />
         </IconButton>
+        {(firstItem?.rarity || firstItem?.baseName) && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            {firstItem.rarity && (
+              <Chip
+                size="small"
+                label={t(firstItem.rarity)}
+                sx={{ color: getRarityColor(firstItem.rarity) }}
+              />
+            )}
+            {firstItem.baseName && firstItem.baseName !== itemName && (
+              <Chip size="small" label={t(firstItem.baseName)} sx={{ color: grey[300] }} />
+            )}
+          </div>
+        )}
       </DialogTitle>
       <DialogContent dividers>
         {selection.entries.map(entry => (
           <div key={`${entry.saveFile}-${entry.ethereal}`}>
-            {selection.entries.length > 1 &&
-              <Typography variant="h5" sx={{ mt: 1 }}>
-                {entry.saveFile}{entry.ethereal ? ` - ${t('Ethereal')}` : ''}
-              </Typography>
-            }
+            <Chip
+              size="small"
+              label={`${entry.saveFile}${entry.ethereal ? ` - ${t('Ethereal')}` : ''}`}
+              sx={{ mt: 1, mb: 1, color: grey[400] }}
+            />
             {entry.items.map((item, index) => (
               <div key={`${entry.saveFile}-${entry.ethereal}-${index}`} style={{ marginBottom: 24 }}>
                 <Typography variant="h6">
-                  {itemName} #{index + 1}{item.ethereal ? ` - ${t('Ethereal')}` : ''}
+                  {itemName} #{index + 1}
+                  {item.ilevel !== null && ` (${t('Item level')} ${item.ilevel})`}
+                  {item.ethereal ? ` - ${t('Ethereal')}` : ''}
                 </Typography>
                 <Table size="small">
                   <TableBody>
                     <ItemStatRow label={t('Quality')} value={item.quality || null} />
-                    <ItemStatRow label={t('Base')} value={item.baseName || null} />
-                    <ItemStatRow label={t('Item level')} value={item.ilevel} />
                     <ItemStatRow label={t('Personalized')} value={item.personalizedName || null} />
-                    <ItemStatRow label={t('Identified')} value={item.identified === undefined ? null : item.identified ? t('Yes') : t('No')} />
                     <ItemStatRow label={t('Defense')} value={item.defense ?? null} />
                     <ItemStatRow label={t('Damage')} value={formatDamage(item.damage?.min, item.damage?.max)} />
                     <ItemStatRow label={t('Two-hand damage')} value={formatDamage(item.damage?.twoHandMin, item.damage?.twoHandMax)} />
@@ -110,6 +131,20 @@ function OwnedItemDetails({ selection, onClose, itemName }: OwnedItemDetailsProp
       </DialogContent>
     </Dialog>
   );
+}
+
+function getRarityColor(rarity: string): string {
+  const colors: {[name: string]: string} = {
+    Low: grey[500],
+    Normal: grey[400],
+    Superior: '#a8b7c5',
+    Magic: '#8ea7ff',
+    Set: '#75c875',
+    Rare: '#f0d36a',
+    Unique: '#cda968',
+    Crafted: '#e49b55',
+  };
+  return colors[rarity] || grey[300];
 }
 
 function ItemStatRow({ label, value }: { label: string, value: string | number | null }) {

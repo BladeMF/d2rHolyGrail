@@ -22,6 +22,7 @@ import {
   IEthUniqueArmors,
   IEthUniqueOther,
   IEthUniqueWeapons,
+  Item,
 } from '../../@types/main.d';
 
 import runeBgImg from '../../../assets/rune.svg';
@@ -31,6 +32,7 @@ import Popup from './popup';
 import { Statistics } from '../Stats';
 import { ChangeEvent, MouseEvent } from 'react';
 import { countInSaves, FlatItemsCache, flattenObject, simplifyItemName } from '../../utils/objects';
+import { hasMultipleCopies } from '../../utils/itemCount';
 import { AvailableRunesLine, CountLabel, CountLabelContainer, Rune, RuneBg, RuneIcon, RuneList, RuneName } from './styles';
 import { formatAttributeName } from './attributes';
 import { runesMapping } from '../../../electron/lib/runesMapping';
@@ -58,6 +60,7 @@ type TabPanelProps = {
   holyGrailStats: HolyGrailStats,
   itemNotes?: ItemNotes,
   availableRunes?: AvailableRunes,
+  showAttributes?: boolean,
 };
 
 export const getRuneIcon = (runeType: string): string => {
@@ -97,9 +100,29 @@ const getCacheKey = (tabIndex: TabState, ethereal: boolean, grailType: GrailType
   }
 }
 
+const getOwnedAttributeLines = (...items: Array<Item | undefined>) => {
+  const attributes = Array.from(new Set(
+    items.flatMap(item =>
+      item ? Object.values(item.inSaves).flatMap(copies =>
+        copies.flatMap(copy => copy.magicAttributes || [])
+      ) : []
+    )
+  ));
+  if (attributes.length === 0) return null;
+  return (
+    <span>
+      {attributes.map(attribute => (
+        <Typography key={attribute} variant="body2" fontSize={12} lineHeight={1.25} component="span" display="block" color={grey[600]}>
+          {attribute}
+        </Typography>
+      ))}
+    </span>
+  );
+}
+
 export function TabPanel(props: TabPanelProps) {
   const { value, index, items, ethItems, sets, runes, runewords, player, ethPlayer, stats, search, attributeFilter = [],
-    noFileSummary, noAnimation, appSettings, holyGrailStats, itemNotes = {}, availableRunes = {} } = props;
+    noFileSummary, noAnimation, appSettings, holyGrailStats, itemNotes = {}, availableRunes = {}, showAttributes = false } = props;
   const { gameMode, grailType } = appSettings;
   const { t } = useTranslation();
 
@@ -272,7 +295,7 @@ export function TabPanel(props: TabPanelProps) {
                                         </ListItemIcon>
                                         {
                                           ethPlayer[itemName] &&
-                                          Object.keys(ethPlayer[itemName].inSaves).length > 1 &&
+                                          hasMultipleCopies(ethPlayer[itemName]) &&
                                           <CountLabel className="countLabel">x{countInSaves(ethPlayer[itemName])}</CountLabel>
                                         }
                                       </CountLabelContainer>
@@ -284,7 +307,7 @@ export function TabPanel(props: TabPanelProps) {
                                         </ListItemIcon>
                                         {
                                           player[itemName] &&
-                                          Object.keys(player[itemName].inSaves).length > 1 &&
+                                          hasMultipleCopies(player[itemName]) &&
                                           <CountLabel className="countLabel">x{countInSaves(player[itemName])}</CountLabel>
                                         }
                                       </CountLabelContainer>
@@ -309,7 +332,13 @@ export function TabPanel(props: TabPanelProps) {
                                       />
                                     </ListItemIcon>
                                   )}
-                                  <ListItemText primary={t(itemFullName)} />
+                                  <ListItemText
+                                    primary={t(itemFullName)}
+                                    secondary={showAttributes
+                                      ? getOwnedAttributeLines(player[itemName], ethPlayer[itemName])
+                                      : null}
+                                    secondaryTypographyProps={{ component: 'div', fontSize: 12, lineHeight: 1.25, color: grey[600] }}
+                                  />
                                 </ListItemButton>
                               </ListItem>
                             </Popup>
@@ -363,7 +392,7 @@ export function TabPanel(props: TabPanelProps) {
                                   </ListItemIcon>
                                   {
                                     ethPlayer[itemName] &&
-                                    Object.keys(ethPlayer[itemName].inSaves).length > 1 &&
+                                    hasMultipleCopies(ethPlayer[itemName]) &&
                                     <CountLabel className="countLabel">x{countInSaves(ethPlayer[itemName])}</CountLabel>
                                   }
                                 </CountLabelContainer>
@@ -375,7 +404,7 @@ export function TabPanel(props: TabPanelProps) {
                                   </ListItemIcon>
                                   {
                                     player[itemName] &&
-                                    Object.keys(player[itemName].inSaves).length > 1 &&
+                                    hasMultipleCopies(player[itemName]) &&
                                     <CountLabel className="countLabel">x{countInSaves(player[itemName])}</CountLabel>
                                   }
                                 </CountLabelContainer>
@@ -400,7 +429,13 @@ export function TabPanel(props: TabPanelProps) {
                                 />
                               </ListItemIcon>
                             )}
-                            <ListItemText primary={t(itemFullName)} />
+                            <ListItemText
+                              primary={t(itemFullName)}
+                              secondary={showAttributes
+                                ? getOwnedAttributeLines(player[itemName], ethPlayer[itemName])
+                                : null}
+                              secondaryTypographyProps={{ component: 'div', fontSize: 12, lineHeight: 1.25, color: grey[600] }}
+                            />
                           </ListItemButton>
                         </ListItem>
                       </Popup>
@@ -446,7 +481,7 @@ export function TabPanel(props: TabPanelProps) {
                             </ListItemIcon>
                             {
                               player[itemName] &&
-                              Object.keys(player[itemName].inSaves).length > 1 &&
+                              hasMultipleCopies(player[itemName]) &&
                               <CountLabel className="countLabel">x{countInSaves(player[itemName])}</CountLabel>
                             }
                           </CountLabelContainer>
@@ -475,6 +510,8 @@ export function TabPanel(props: TabPanelProps) {
                               }
                             </div>
                           </div>}
+                          secondary={showAttributes ? getOwnedAttributeLines(player[itemName]) : null}
+                          secondaryTypographyProps={{ component: 'div', fontSize: 12, lineHeight: 1.25, color: grey[600] }}
                         />
                       </ListItemButton>
                     </ListItem>
@@ -536,7 +573,7 @@ export function TabPanel(props: TabPanelProps) {
                             </ListItemIcon>
                             {
                               player[itemName] &&
-                              Object.keys(player[itemName].inSaves).length > 1 &&
+                              hasMultipleCopies(player[itemName]) &&
                               <CountLabel className="countLabel">x{countInSaves(player[itemName])}</CountLabel>
                             }
                           </CountLabelContainer>
@@ -553,15 +590,19 @@ export function TabPanel(props: TabPanelProps) {
                         )}
                         <ListItemText
                           primary={<h3>{t(runeword.name)}</h3>}
-                          secondary={<RuneList>{runeword.runes.map(runeName => {
-                            const rune = runes && runes[runeName] && runesMapping[runes[runeName] as RuneType];
-                            if (!rune) return;
-                            return <Rune style={{ opacity: player[itemName] ? 1 : 0.5 }}>
-                              <RuneBg src={runeBgImg} />
-                              <RuneIcon>{getRuneIcon(runes[runeName])}</RuneIcon>
-                              <RuneName>{rune.name}</RuneName>
-                            </Rune>;
-                          })}</RuneList>}
+                          secondary={<>
+                            {showAttributes ? getOwnedAttributeLines(player[itemName]) : null}
+                            <RuneList>{runeword.runes.map(runeName => {
+                              const rune = runes && runes[runeName] && runesMapping[runes[runeName] as RuneType];
+                              if (!rune) return;
+                              return <Rune style={{ opacity: player[itemName] ? 1 : 0.5 }}>
+                                <RuneBg src={runeBgImg} />
+                                <RuneIcon>{getRuneIcon(runes[runeName])}</RuneIcon>
+                                <RuneName>{rune.name}</RuneName>
+                              </Rune>;
+                            })}</RuneList>
+                          </>}
+                          secondaryTypographyProps={{ component: 'div', fontSize: 12, lineHeight: 1.25, color: grey[600] }}
                         />
                       </ListItemButton>
                     </ListItem>

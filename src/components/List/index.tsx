@@ -20,6 +20,8 @@ import { Language } from './language';
 import { computeStats, flattenObject, simplifyItemName } from '../../utils/objects';
 import { settingsKeys } from '../../utils/defaultSettings';
 import { formatAttributeName } from './attributes';
+import { BasesPanel } from './bases';
+import { InventoryPanel } from './inventory';
 
 /* eslint-disable no-unused-vars */
 export enum TabState {
@@ -30,6 +32,9 @@ export enum TabState {
   Sets,
   Runes,
   Runewords,
+  Jewelry,
+  Charms,
+  Bases,
   None
 }
 /* eslint-enable no-unused-vars */
@@ -48,6 +53,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
   const [tab, setTab] = useState(TabState.Statistics);
   const [search, setSearch] = useState<string>('');
   const [attributeFilter, setAttributeFilter] = useState<string[]>([]);
+  const [showAttributes, setShowAttributes] = useState(false);
   const { t } = useTranslation();
 
   if (fileReaderResponse === null) {
@@ -63,10 +69,18 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
     dingPlayer.current?.play();
   };
 
-  const { items, ethItems, stats, availableRunes } = fileReaderResponse;
+  const {
+    items,
+    ethItems,
+    bases = {},
+    jewelry = {},
+    charms = {},
+    stats,
+    availableRunes,
+  } = fileReaderResponse;
   const attributeOptions = useMemo(() => {
     const names = new Set<string>();
-    [items, ethItems].forEach(itemCollection => {
+    [items, ethItems, bases, jewelry, charms].forEach(itemCollection => {
       Object.values(itemCollection).forEach(item => {
         Object.values(item.inSaves).forEach(itemCopies => {
           itemCopies.forEach(copy => copy.attributeNames?.forEach(name => names.add(formatAttributeName(name))));
@@ -74,9 +88,9 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
       });
     });
     return Array.from(names).sort((a, b) => a.localeCompare(b));
-  }, [items, ethItems]);
+  }, [items, ethItems, bases, jewelry, charms]);
   const hasFilter = !!search.length || attributeFilter.length > 0;
-  const hasAttributeMatches = attributeFilter.length === 0 || [items, ethItems].some(itemCollection =>
+  const hasAttributeMatches = attributeFilter.length === 0 || [items, ethItems, bases, jewelry, charms].some(itemCollection =>
     Object.values(itemCollection).some(item =>
       Object.values(item.inSaves).some(copies =>
         copies.some(copy => copy.attributeNames?.some(attribute =>
@@ -154,6 +168,17 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
               ))}
             </TextField>
           )}
+          <FormControlLabel
+            sx={{ ml: 0, mr: 1, whiteSpace: 'nowrap' }}
+            control={
+              <Switch
+                size="small"
+                checked={showAttributes}
+                onChange={(_, checked) => setShowAttributes(checked)}
+              />
+            }
+            label={<small><Trans>Show attributes</Trans></small>}
+          />
           <Summary
             fileReaderResponse={fileReaderResponse}
             appSettings={appSettings}
@@ -183,21 +208,25 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
             variant="scrollable"
             scrollButtons="auto"
           >
-            <Tab label={t("Statistics")} />
-            <Tab label={t("Unique armor")} />
-            <Tab label={t("Unique weapons")} />
-            <Tab label={t("Unique other")} />
+            <Tab value={TabState.Statistics} label={t("Statistics")} />
+            <Tab value={TabState.UniqueArmor} label={t("Unique armor")} />
+            <Tab value={TabState.UniqueWeapons} label={t("Unique weapons")} />
+            <Tab value={TabState.UniqueOther} label={t("Unique other")} />
             {appSettings.grailType !== GrailType.Ethereal &&
               [
-                <Tab label={t("Sets")} key="sets" />,
-                appSettings.grailRunes && <Tab label={t("Runes")}  key="runes" />,
-                appSettings.grailRunewords && <Tab label={t("Runewords")}  key="runewords" />,
+                <Tab value={TabState.Sets} label={t("Sets")} key="sets" />,
+                appSettings.grailRunes && <Tab value={TabState.Runes} label={t("Runes")} key="runes" />,
+                appSettings.grailRunewords && <Tab value={TabState.Runewords} label={t("Runewords")} key="runewords" />,
               ]
             }
+            <Tab value={TabState.Jewelry} label={t("Jewelry")} />
+            <Tab value={TabState.Charms} label={t("Charms")} />
+            <Tab value={TabState.Bases} label={t("Bases")} />
           </Tabs> 
         : null}
       </Box>
-      {tab != TabState.Statistics && attributeFilter.length === 0 && <MissingOnlySwitch>
+      {![TabState.Statistics, TabState.Jewelry, TabState.Charms, TabState.Bases].includes(tab)
+        && attributeFilter.length === 0 && <MissingOnlySwitch>
         <FormControlLabel
           style={{ opacity: 0.7, paddingTop: 10 }}
           control={<Switch size='small' onChange={handleOnlyMissing} checked={appSettings.onlyMissing} />}
@@ -219,6 +248,32 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
         attributeFilter={[]}
         appSettings={appSettings}
         holyGrailStats={holyGrailStats}
+        showAttributes={showAttributes}
+      />}
+      {(hasFilter || tab === TabState.Jewelry) && <InventoryPanel
+        items={jewelry}
+        hidden={!hasFilter && tab !== TabState.Jewelry}
+        search={search}
+        attributeFilter={attributeFilter}
+        emptyMessage="No non-unique jewelry found"
+        panelId="jewelry-tabpanel"
+        showAttributes={showAttributes}
+      />}
+      {(hasFilter || tab === TabState.Charms) && <InventoryPanel
+        items={charms}
+        hidden={!hasFilter && tab !== TabState.Charms}
+        search={search}
+        attributeFilter={attributeFilter}
+        emptyMessage="No charms found"
+        panelId="charms-tabpanel"
+        showAttributes={showAttributes}
+      />}
+      {(hasFilter || tab === TabState.Bases) && <BasesPanel
+        bases={bases}
+        hidden={!hasFilter && tab !== TabState.Bases}
+        search={search}
+        attributeFilter={attributeFilter}
+        showAttributes={showAttributes}
       />}
       {(hasFilter || tab === TabState.UniqueArmor) && <TabPanel
         value={hasFilter ? TabState.UniqueArmor : tab}
@@ -232,6 +287,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
         appSettings={appSettings}
         holyGrailStats={holyGrailStats}
         itemNotes={itemNotes}
+        showAttributes={showAttributes}
       />}
       {(hasFilter || tab === TabState.UniqueWeapons) && <TabPanel
         value={hasFilter ? TabState.UniqueWeapons : tab}
@@ -245,6 +301,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
         appSettings={appSettings}
         holyGrailStats={holyGrailStats}
         itemNotes={itemNotes}
+        showAttributes={showAttributes}
       />}
       {(hasFilter || tab === TabState.UniqueOther) && <TabPanel
         value={hasFilter ? TabState.UniqueOther : tab}
@@ -258,6 +315,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
         appSettings={appSettings}
         holyGrailStats={holyGrailStats}
         itemNotes={itemNotes}
+        showAttributes={showAttributes}
       />}
       {appSettings.grailType !== GrailType.Ethereal &&
         <>
@@ -272,6 +330,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
             appSettings={appSettings}
             holyGrailStats={holyGrailStats}
             itemNotes={itemNotes}
+            showAttributes={showAttributes}
           />}
           {(hasFilter || tab === TabState.Runes) && <TabPanel
             value={hasFilter ? TabState.Runes : tab}
@@ -285,6 +344,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
             holyGrailStats={holyGrailStats}
             itemNotes={itemNotes}
             availableRunes={availableRunes}
+            showAttributes={showAttributes}
           />}
           {(hasFilter || tab === TabState.Runewords) && <TabPanel
             value={hasFilter ? TabState.Runewords : tab}
@@ -298,6 +358,7 @@ export function List({ fileReaderResponse, appSettings, itemNotes }: ListProps) 
             appSettings={appSettings}
             holyGrailStats={holyGrailStats}
             itemNotes={itemNotes}
+            showAttributes={showAttributes}
           />}
         </>
       }

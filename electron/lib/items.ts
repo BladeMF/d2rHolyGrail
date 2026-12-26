@@ -8,7 +8,7 @@ import { existsSync, promises } from 'fs';
 import { basename, extname, join, resolve, sep } from 'path';
 import { IpcMainEvent } from 'electron/renderer';
 import { readdirSync } from 'original-fs';
-import { AvailableRunes, FileReaderResponse, GameMode, GrailType, Item, ItemDetails, ItemNotes, RuneType } from '../../src/@types/main.d';
+import { AvailableRunes, FileReaderResponse, GameMode, GrailType, InventoryItems, Item, ItemDetails, ItemNotes, ItemsInSaves, RuneType } from '../../src/@types/main.d';
 import storage from 'electron-json-storage';
 import chokidar, { FSWatcher } from 'chokidar';
 import { getHolyGrailSeedData, runesSeed } from './holyGrailSeedData';
@@ -18,7 +18,115 @@ import settingsStore from './settings';
 import { updateDataToListeners } from './stream';
 import { runesMapping } from './runesMapping';
 import { getSaveGamesFolder } from 'platform-folders';
+import {
+  getInventoryItemCategory,
+  getInventoryItemId,
+  getInventoryItemName,
+  getInventoryItemRarity,
+  getItemRarity,
+  isCharm,
+  isInventoryItem,
+  isNonUniqueJewelry,
+} from './inventoryItems';
 const { readFile } = promises;
+
+const NORMAL_QUALITY = 2;
+
+const isNormalBase = (item: d2s.types.IItem): boolean => {
+  return item.quality === NORMAL_QUALITY
+    && item.type_id >= 1
+    && item.type_id <= 3
+    && !!item.type_name
+    && !item.runeword_name;
+}
+
+const createSavedItem = (item: d2s.types.IItem): ItemDetails => {
+  const displayedAttributes = item.displayed_combined_magic_attributes ||
+    [
+      ...(item.displayed_magic_attributes || []),
+      ...(item.displayed_runeword_attributes || []),
+    ];
+  return {
+    ethereal: !!item.ethereal,
+    ilevel: item.level,
+    socketed: !!item.socketed,
+    identified: !!item.identified,
+    personalizedName: item.personalized_name || null,
+    quality: item.item_quality == null ? null : ['Normal', 'Exceptional', 'Elite'][item.item_quality],
+    baseName: item.type_name || item.type || null,
+    defense: item.defense_rating || null,
+    maxDurability: item.max_durability || null,
+    currentDurability: item.current_durability || null,
+    requiredStrength: item.reqstr || null,
+    requiredDexterity: item.reqdex || null,
+    sockets: item.total_nr_of_sockets || item.nr_of_items_in_sockets || null,
+    socketedItems: (item.socketed_items || []).map(socketedItem => socketedItem.unique_name || socketedItem.set_name || socketedItem.type_name || socketedItem.type),
+    rarity: getItemRarity(item),
+    damage: item.base_damage ? {
+      min: item.base_damage.mindam || null,
+      max: item.base_damage.maxdam || null,
+      twoHandMin: item.base_damage.twohandmindam || null,
+      twoHandMax: item.base_damage.twohandmaxdam || null,
+    } : null,
+    magicAttributes: Array.from(new Set(
+      displayedAttributes
+        .filter(attribute => attribute.visible !== false)
+        .map(attribute => attribute.description)
+        .filter(Boolean)
+    )),
+    attributeNames: Array.from(new Set(
+      displayedAttributes
+        .filter(attribute => attribute.visible !== false)
+        .map(attribute => attribute.name)
+        .filter(Boolean)
+    )),
+  };
+}
+
+const addSavedItem = (
+  collection: ItemsInSaves,
+  itemName: string,
+  itemType: string,
+  saveName: string,
+  savedItem: ItemDetails
+) => {
+  if (!collection[itemName]) {
+    collection[itemName] = {
+      name: itemName,
+      inSaves: {},
+      type: itemType,
+    };
+  }
+  if (!collection[itemName].inSaves[saveName]) {
+    collection[itemName].inSaves[saveName] = [];
+  }
+  collection[itemName].inSaves[saveName].push(savedItem);
+}
+
+const addInventoryItem = (
+  collection: InventoryItems,
+  item: d2s.types.IItem,
+  saveName: string,
+  savedItem: ItemDetails
+) => {
+  const itemId = getInventoryItemId(item);
+  if (!collection[itemId]) {
+    collection[itemId] = {
+      name: getInventoryItemName(item),
+      baseName: item.type_name || item.type,
+      type: item.type,
+      category: getInventoryItemCategory(item),
+      ethereal: !!item.ethereal,
+      sockets: savedItem.sockets || 0,
+      rarity: getInventoryItemRarity(item),
+      inSaves: {},
+    };
+  }
+  if (!collection[itemId].inSaves[saveName]) {
+    collection[itemId].inSaves[saveName] = [];
+  }
+  collection[itemId].inSaves[saveName].push(savedItem);
+}
 
 class ItemsStore {
   currentData: FileReaderResponse;
@@ -32,6 +140,9 @@ class ItemsStore {
     this.currentData = {
       items: {},
       ethItems: {},
+      bases: {},
+      jewelry: {},
+      charms: {},
       stats: {},
       availableRunes: {},
     };
@@ -73,16 +184,25 @@ class ItemsStore {
   loadManualItems = () => {
     const data = (storage.getSync('manualItems') as FileReaderResponse);
     if (!data.items) {
-      storage.set('manualItems', { items: {}, ethItems: {}, stats: {} }, (err) => {
+      storage.set('manualItems', { items: {}, ethItems: {}, bases: {}, jewelry: {}, charms: {}, stats: {} }, (err) => {
         if (err) {
           console.log(err);
         }
       });
-      this.currentData = { items: {}, ethItems: {}, stats: {}, availableRunes: {} }
+      this.currentData = { items: {}, ethItems: {}, bases: {}, jewelry: {}, charms: {}, stats: {}, availableRunes: {} }
     } else {
       // for compatibility with older manual items format
       if (!data.ethItems) {
         data.ethItems = {};
+      }
+      if (!data.bases) {
+        data.bases = {};
+      }
+      if (!data.jewelry) {
+        data.jewelry = {};
+      }
+      if (!data.charms) {
+        data.charms = {};
       }
       // filling in the "inSaves" information that is missing in older format
       Object.keys(this.currentData.items).forEach((key) => {
@@ -217,6 +337,9 @@ class ItemsStore {
     const results: FileReaderResponse = {
       items: {},
       ethItems: {},
+      bases: {},
+      jewelry: {},
+      charms: {},
       stats: {},
       availableRunes: {}
     };
@@ -261,6 +384,38 @@ class ItemsStore {
         .then((result) => {
           results.stats[saveName] = 0;
           result.forEach((item) => {
+            if (isNormalBase(item)) {
+              const savedItem = createSavedItem(item);
+              const sockets = savedItem.sockets || 0;
+              const baseId = `${item.type}-${item.ethereal ? 'eth' : 'normal'}-${sockets}`;
+              if (!results.bases[baseId]) {
+                results.bases[baseId] = {
+                  name: item.type_name || item.type,
+                  type: item.type,
+                  category: item.categories?.[0] || item.type,
+                  ethereal: !!item.ethereal,
+                  sockets,
+                  rarity: 'Normal',
+                  baseName: item.type_name || item.type,
+                  inSaves: {},
+                };
+              }
+              if (!results.bases[baseId].inSaves[saveName]) {
+                results.bases[baseId].inSaves[saveName] = [];
+              }
+              results.bases[baseId].inSaves[saveName].push(savedItem);
+              results.stats[saveName] = (results.stats[saveName] || 0) + 1;
+              return;
+            }
+            if (isInventoryItem(item)) {
+              const savedItem = createSavedItem(item);
+              if (isNonUniqueJewelry(item)) {
+                addInventoryItem(results.jewelry, item, saveName, savedItem);
+              }
+              if (isCharm(item)) {
+                addInventoryItem(results.charms, item, saveName, savedItem);
+              }
+            }
             // || item.rare_name?.concat("-", item.rare_name2)
             let name = item.unique_name || item.set_name || '';
             name = name.toLowerCase().replace(/[^a-z0-9]/gi, '');
@@ -283,61 +438,14 @@ class ItemsStore {
             } else if (!flatItems[name] && (item.ethereal && !ethFlatItems[name])) {
               return;
             } else if (name === '') {
+              if (isInventoryItem(item)) {
+                results.stats[saveName] = (results.stats[saveName] || 0) + 1;
+              }
               return;
             };
-            const displayedAttributes = item.displayed_combined_magic_attributes ||
-              [
-                ...(item.displayed_magic_attributes || []),
-                ...(item.displayed_runeword_attributes || []),
-              ];
-            const savedItem: ItemDetails = {
-              ethereal: !!item.ethereal,
-              ilevel: item.level,
-              socketed: !!item.socketed,
-              identified: !!item.identified,
-              personalizedName: item.personalized_name || null,
-              quality: item.item_quality == null ? null : ['Normal', 'Exceptional', 'Elite'][item.item_quality],
-              baseName: item.type_name || item.type || null,
-              defense: item.defense_rating || null,
-              maxDurability: item.max_durability || null,
-              currentDurability: item.current_durability || null,
-              requiredStrength: item.reqstr || null,
-              requiredDexterity: item.reqdex || null,
-              sockets: item.total_nr_of_sockets || item.nr_of_items_in_sockets || null,
-              socketedItems: (item.socketed_items || []).map(socketedItem => socketedItem.unique_name || socketedItem.set_name || socketedItem.type_name || socketedItem.type),
-              damage: item.base_damage ? {
-                min: item.base_damage.mindam || null,
-                max: item.base_damage.maxdam || null,
-                twoHandMin: item.base_damage.twohandmindam || null,
-                twoHandMax: item.base_damage.twohandmaxdam || null,
-              } : null,
-              magicAttributes: Array.from(new Set(
-                displayedAttributes
-                  .filter(attribute => attribute.visible !== false)
-                  .map(attribute => attribute.description)
-                  .filter(Boolean)
-              )),
-              attributeNames: Array.from(new Set(
-                displayedAttributes
-                  .filter(attribute => attribute.visible !== false)
-                  .map(attribute => attribute.name)
-                  .filter(Boolean)
-              )),
-            }
+            const savedItem = createSavedItem(item);
             let key: 'items' | 'ethItems' = settings.grailType === GrailType.Each && savedItem.ethereal ? 'ethItems' : 'items';
-            if (results[key][name]) {
-              if (!results[key][name].inSaves[saveName]) {
-                results[key][name].inSaves[saveName] = [];
-              }
-              results[key][name].inSaves[saveName].push(savedItem);
-            } else {
-              results[key][name] = {
-                name,
-                inSaves: {},
-                type: item.type,
-              }
-              results[key][name].inSaves[saveName] = [savedItem];
-            }
+            addSavedItem(results[key], name, item.type, saveName, savedItem);
             if (isRune(item) && !item.socketed) {
               if (results.availableRunes[name]) {
                 if (!results.availableRunes[name].inSaves[saveName]) {
@@ -381,7 +489,9 @@ class ItemsStore {
     const parseItems = (itemList: d2s.types.IItem[], isEmbed: boolean = false) => {
       const settings = settingsStore.getSettings();
       itemList.forEach((item) => {
-        if (item.unique_name || item.set_name || item.rare_name || item.rare_name2) {
+        if (isNormalBase(item) || isInventoryItem(item)) {
+          items.push(item);
+        } else if (item.unique_name || item.set_name || item.rare_name || item.rare_name2) {
           items.push(item);
         }
         if (isRune(item) && runesMapping[item.type as RuneType]) {

@@ -14,7 +14,15 @@ import { Statistics } from '../components/Stats';
 
 export default function StreamApp() {
   const [settings, setSettings] = useState<Settings>({} as Settings);
-  const [data, setData] = useState<FileReaderResponse>({ items: {}, ethItems: {}, stats: {}, availableRunes: {} });
+  const [data, setData] = useState<FileReaderResponse>({
+    items: {},
+    ethItems: {},
+    bases: {},
+    jewelry: {},
+    charms: {},
+    stats: {},
+    availableRunes: {},
+  });
   const totalStats = useMemo(
     () => computeStats(data.items, data.ethItems, getHolyGrailSeedData(settings, false), getHolyGrailSeedData(settings, true), settings),
     [data, settings]
