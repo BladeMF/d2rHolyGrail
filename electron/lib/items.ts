@@ -18,6 +18,7 @@ import settingsStore from './settings';
 import { updateDataToListeners } from './stream';
 import { runesMapping } from './runesMapping';
 import { getSaveGamesFolder } from 'platform-folders';
+import { getCanonicalUniqueItemId } from './itemNameAliases';
 import {
   getInventoryItemCategory,
   getInventoryItemId,
@@ -418,7 +419,11 @@ class ItemsStore {
             }
             // || item.rare_name?.concat("-", item.rare_name2)
             let name = item.unique_name || item.set_name || '';
-            name = name.toLowerCase().replace(/[^a-z0-9]/gi, '');
+            if (item.unique_name) {
+              name = getCanonicalUniqueItemId(item.unique_name);
+            } else {
+              name = name.toLowerCase().replace(/[^a-z0-9]/gi, '');
+            }
             if (name.indexOf('rainbowfacet') !== -1) {
               let type = '';
               let skill = '';
